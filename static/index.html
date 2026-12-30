@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 客服工作台 · 个人项目演示</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>AI 客服工作台</h1>
+    <p class="subtitle">多租户 · RBAC · 知识库引用 · 人工转接（虚构示例数据）</p>
+  </div>
+  <div class="identity">
+    <label>租户 / 角色切换（演示）
+      <select id="user-switcher"></select>
+    </label>
+    <span id="ai-provider" class="badge">AI: …</span>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-view="conversations" class="active">会话</button>
+  <button data-view="tickets">工单</button>
+  <button data-view="kb">知识库</button>
+  <button data-view="dashboard">数据看板</button>
+  <button data-view="audit">审计日志</button>
+</nav>
+
+<main>
+  <p id="toast" class="toast" hidden></p>
+
+  <!-- Conversations -->
+  <section id="view-conversations" class="view active">
+    <div class="split">
+      <aside class="panel">
+        <div class="panel-head">
+          <h2>会话列表</h2>
+          <select id="conv-filter">
+            <option value="">全部状态</option>
+            <option value="open">open</option>
+            <option value="ai_handling">ai_handling</option>
+            <option value="human_queue">human_queue</option>
+            <option value="human_handling">human_handling</option>
+            <option value="resolved">resolved</option>
+          </select>
+        </div>
+        <ul id="conv-list" class="list"></ul>
+        <form id="conv-create" class="form">
+          <h3>新建会话（模拟客户进线）</h3>
+          <input name="customer_name" placeholder="客户名（虚构）" required>
+          <input name="subject" placeholder="主题" required>
+          <button type="submit">创建</button>
+        </form>
+      </aside>
+
+      <article class="panel chat">
+        <div id="chat-empty" class="empty">选择左侧会话查看聊天记录</div>
+        <div id="chat-main" hidden>
+          <div class="panel-head">
+            <h2 id="chat-title"></h2>
+            <span id="chat-status" class="badge"></span>
+          </div>
+          <div id="chat-messages" class="messages"></div>
+          <div class="actions">
+            <button id="btn-ai">AI 生成回复（带引用）</button>
+            <button id="btn-handoff">转人工</button>
+            <button id="btn-claim">接入会话</button>
+            <button id="btn-resolve">标记解决</button>
+          </div>
+          <form id="msg-form" class="form inline">
+            <select name="sender_type">
+              <option value="agent">以客服身份发送</option>
+              <option value="customer">模拟客户消息</option>
+            </select>
+            <input name="body" placeholder="输入消息…" required>
+            <button type="submit">发送</button>
+          </form>
+          <div class="rating">
+            <span>满意度评分：</span>
+            <span id="rating-stars"></span>
+            <span id="rating-current" class="muted"></span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Tickets -->
+  <section id="view-tickets" class="view">
+    <div class="split">
+      <aside class="panel">
+        <form id="ticket-create" class="form">
+          <h3>新建工单</h3>
+          <input name="title" placeholder="标题" required>
+          <textarea name="description" placeholder="描述" rows="3"></textarea>
+          <select name="priority">
+            <option value="low">low</option>
+            <option value="normal" selected>normal</option>
+            <option value="high">high</option>
+            <option value="urgent">urgent</option>
+          </select>
+          <button type="submit">创建工单</button>
+        </form>
+      </aside>
+      <article class="panel">
+        <h2>工单列表（状态流转受状态机约束）</h2>
+        <div id="ticket-list"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Knowledge base -->
+  <section id="view-kb" class="view">
+    <div class="split">
+      <aside class="panel">
+        <form id="kb-search" class="form">
+          <h3>BM25 检索（带引用）</h3>
+          <input name="q" placeholder="例如：退款多久到账" required>
+          <button type="submit">检索</button>
+        </form>
+        <div id="kb-results"></div>
+      </aside>
+      <article class="panel">
+        <h2>本租户知识库</h2>
+        <div id="kb-list"></div>
+        <form id="kb-create" class="form">
+          <h3>新增文章（agent/admin）</h3>
+          <input name="title" placeholder="标题" required>
+          <textarea name="content" placeholder="内容" rows="4" required></textarea>
+          <input name="tags" placeholder="标签，逗号分隔">
+          <button type="submit">入库</button>
+        </form>
+      </article>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="view-dashboard" class="view">
+    <div id="dashboard-cards" class="cards"></div>
+    <div class="split">
+      <article class="panel"><h2>会话状态分布</h2><div id="chart-status"></div></article>
+      <article class="panel"><h2>每日会话量（示例数据）</h2><div id="chart-days"></div></article>
+    </div>
+    <article class="panel"><h2>满意度分布</h2><div id="chart-rating"></div></article>
+  </section>
+
+  <!-- Audit -->
+  <section id="view-audit" class="view">
+    <article class="panel">
+      <h2>审计日志（仅 admin 可见）</h2>
+      <div id="audit-list"></div>
+    </article>
+  </section>
+</main>
+
+<footer class="footer">个人项目 · 示例数据全部虚构 · 无 Key 时 AI 为离线 mock</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

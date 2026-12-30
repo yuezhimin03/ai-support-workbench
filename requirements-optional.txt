@@ -1,0 +1,4 @@
+# Only needed for the optional FastAPI front-end (app/fastapi_app.py).
+# The default `python3 run.py` needs no installation at all.
+fastapi>=0.110
+uvicorn>=0.29
